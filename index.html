@@ -81,7 +81,7 @@ input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:12px;bo
 <div id="publishBox"><div class="publish-inner"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">نشر محتوى جديد</h3><button class="sec" onclick="closePublish()" style="padding:6px 12px">✕</button></div><input id="pTitle" placeholder="العنوان - مثال: حل واجب الباب الأول"><textarea id="pText" placeholder="أضف وصفاً..." rows="3"></textarea><label class="small">إرفاق صورة أو ملف</label><input id="pFile" type="file" accept="image/*,.pdf,.doc,.docx"><button style="width:100%" onclick="savePost()">نشر</button><button class="sec" style="width:100%;margin-top:8px" onclick="closePublish()">إلغاء</button></div></div>
 <script>
 const SUPABASE_URL = "https://qgzxpkhfebyrlakqonil.supabase.co";
-const SUPABASE_KEY = "PASTE_KEY_HERE";
+const SUPABASE_KEY = "sb_publishable_L9CNLvsyHQUxEHGF87YiNA_N9w1k6bF";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser="", currentSub="", currentCat="", currentChap="";
 let isLoggedIn = false;
