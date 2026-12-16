@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الدراسة |</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Tahoma}
+body{margin:0;background:#0f172a;color:#fff}
+header{background:#1e293b;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+button{background:#22c55e;border:0;color:#fff;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
+button.sec{background:#334155}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
+.card{background:#1e293b;padding:20px;border-radius:16px;cursor:pointer;border:1px solid #334155}
+.card:hover{border-color:#22c55e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
+.wrap{display:flex;gap:14px;padding:16px;align-items:flex-start}
+.sidebar{width:230px;min-width:230px;background:#1e293b;padding:16px;border-radius:16px;position:sticky;top:75px}
+.main{flex:1;min-width:0}
+.post{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:12px;border:1px solid #334155}
+.post img{max-width:100%;border-radius:10px;margin-top:10px}
+.badge{font-size:12px;background:#22c55e;padding:3px 9px;border-radius:999px}
+.center{max-width:420px;margin:70px auto;background:#1e293b;padding:24px;border-radius:18px}
+.hidden{display:none}
+.small{color:#94a3b8;font-size:13px}
+</style>
+</head>
+<body>
+<header id="top" class="hidden"><b>📚 منصة الدراسة</b><div><span id="who"></span> <button class="sec" onclick="logout()">تسجيل خروج</button></div></header>
+<div id="login" class="center">
+<h2 style="text-align:center">تسجيل الدخول</h2><p style="text-align:center;color:#94a3b8">منصة خاصة بسيف الله </p>
+<label>المستخدم</label><select id="user"><option>سيف الله</option><option>كريمه</option></select>
+<label>كلمة المرور</label><input id="pass" type="password" placeholder="كلمة المرور">
+<button style="width:100%" onclick="doLogin()">دخول</button><p id="err" style="color:#f87171;text-align:center"></p>
+</div>
+<div id="home" class="hidden"><div style="padding:16px 16px 0"><h2 style="margin:0">المواد الدراسية</h2><p class="small">اختر المادة لعرض محتواها</p></div><div class="grid" id="subjects"></div></div>
+<div id="subjectPage" class="hidden">
+<div style="padding:16px"><button class="sec" onclick="show('home')">⬅ العودة للمواد</button> <h2 id="subTitle"></h2></div>
+<div class="wrap"><div class="sidebar"><b>➕ النشر</b><p class="small">يمكنك النشر من هنا في أي قسم</p><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button><hr style="border-color:#334155"><button class="sec" style="width:100%" onclick="randomQ()">🎲 سؤال عشوائي</button><div id="randomBox" style="margin-top:12px"></div></div>
+<div class="main">
+<div class="card" onclick="openCat('كتب')"><h3>📕 الكتب</h3><p class="small">كتب المادة</p></div><br>
+<div class="card" onclick="openCat('ملخصات')"><h3>📝 الملخصات</h3><p class="small">ملفات أو صور</p></div><br>
+<div class="card" onclick="openCat('أسئلة')"><h3>❓ أسئلة عن المادة</h3><p class="small">ملفات أو صور</p></div><br>
+<div class="card" onclick="openCat('حل كتاب الواجب')" style="border-color:#f59e0b"><h3>✍️ حل كتاب الواجب</h3><p class="small">حلول واجبات المادة - ملفات أو صور</p></div>
+</div></div></div>
+<div id="catPage" class="hidden"><div style="padding:16px"><button class="sec" onclick="backToSubject()">⬅ العودة</button> <h2 id="catTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div><div class="main" id="chapters"></div></div></div>
+<div id="chapterPage" class="hidden"><div style="padding:16px"><button class="sec" onclick="backToCat()">⬅ العودة</button> <h2 id="chapTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر في هذا القسم</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div><div class="main" id="posts"></div></div></div>
+<div id="publishBox" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99"><div style="background:#1e293b;width:92%;max-width:480px;padding:20px;border-radius:18px"><h3>نشر محتوى جديد</h3><input id="pTitle" placeholder="العنوان - مثال: حل واجب الباب الأول"><textarea id="pText" placeholder="أضف وصفاً..."></textarea><label class="small">إرفاق صورة أو ملف</label><input id="pFile" type="file" accept="image/*,.pdf,.doc,.docx"><button style="width:100%" onclick="savePost()">نشر</button><button class="sec" style="width:100%;margin-top:6px" onclick="closePublish()">إلغاء</button></div></div>
+<script>
+const SUPABASE_URL = "https://qgzxpkhfebyrlakqonil.supabase.co";
+const SUPABASE_KEY = "sb_publishable_L9CNLvsyHQUxEHGF87YiNA_N9w1k6bF";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser="", currentSub="", currentCat="", currentChap="";
+let users={"سيف الله":"1234","كريمه":"1234"};
+let subjectsData = {
+  "فيزياء ميكانيكا": {type:"chapters", count:6, label:"الباب"},
+  "إنجليزي": {type:"chapters", count:8, label:"الباب"},
+  "تقنية": {type:"chapters", count:7, label:"الباب"},
+  "اللغوية": {type:"open"},
+  "الأدبية": {type:"sections", sections:["بلاغة","أدب","شعر أندلسي"]},
+  "إحصاء": {type:"chapters", count:6, label:"الباب"},
+  "أحياء": {type:"chapters", count:6, label:"الباب"},
+  "كيمياء": {type:"chapters", count:7, label:"الباب"},
+  "قرآن": {type:"chapters", count:2, label:"الفصل"},
+  "رياضيات": {type:"chapters", count:8, label:"الباب"},
+  "كهربائية": {type:"chapters", count:9, label:"الباب"},
+  "تربية إسلامية": {type:"open"}
+};
+let subjects = Object.keys(subjectsData);
+function doLogin(){ let u=document.getElementById("user").value, p=document.getElementById("pass").value; if(users[u]===p){ currentUser=u; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); } else document.getElementById("err").innerText="كلمة المرور غير صحيحة"; }
+function logout(){ location.reload(); }
+function show(id){ ["home","subjectPage","catPage","chapterPage"].forEach(x=>document.getElementById(x).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); if(id==="home") renderSubjects(); }
+function renderSubjects(){ document.getElementById("subjects").innerHTML=subjects.map(s=>{ let info=subjectsData[s]; let desc = info.type==="chapters" ? `${info.count} ${info.label==="الفصل"?"فصول":"أبواب"}` : info.type==="sections" ? "بلاغة • أدب • شعر أندلسي" : "محتوى مفتوح"; return `<div class="card" onclick="openSubject('${s}')"><h3>${s}</h3><p class="small">${desc}</p></div>`; }).join(""); }
+function openSubject(s){ currentSub=s; document.getElementById("subTitle").innerText=s; show("subjectPage"); }
+function openCat(c){ currentCat=c; document.getElementById("catTitle").innerText=currentSub+" - "+c; let info=subjectsData[currentSub]; let html=""; if(info.type==="chapters"){ for(let i=1;i<=info.count;i++){ let name=info.label+" "+["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع"][i-1]; html+=`<div class="card" onclick="openChap('${name}')"><h3>${name}</h3><p class="small">${currentCat}</p></div><br>`; } } else if(info.type==="open"){ html=`<div class="card" onclick="openChap('المحتوى العام')"><h3>المحتوى العام</h3><p class="small">جميع منشورات ${currentSub} - ${currentCat}</p></div>`; } else if(info.type==="sections"){ info.sections.forEach(sec=>{ html+=`<div class="card" onclick="openChap('${sec}')"><h3>${sec}</h3><p class="small">${currentCat}</p></div><br>`; }); } document.getElementById("chapters").innerHTML=html; show("catPage"); }
+function backToSubject(){ show("subjectPage"); }
+function backToCat(){ openCat(currentCat); }
+async function openChap(ch){ currentChap=ch; document.getElementById("chapTitle").innerText=currentSub+" / "+currentCat+" / "+ch; await renderPosts(); show("chapterPage"); }
+async function renderPosts(){
+  let {data, error} = await supabaseClient.from("posts").select("*").eq("subject",currentSub).eq("category",currentCat).eq("chapter",currentChap).order("id",{ascending:false});
+  if(error){ document.getElementById("posts").innerHTML="<p class='small'>حدث خطأ في جلب البيانات.</p>"; return; }
+  document.getElementById("posts").innerHTML=data.length? data.map(p=>`<div class="post"><b>${p.title}</b> <span class="badge">${p.user_name}</span><p>${p.text||""}</p>${p.file_url? (p.file_url.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? `<img src="${p.file_url}">` : `<a href="${p.file_url}" target="_blank" style="color:#22c55e">فتح الملف 📎</a>`) : ""}<br><small style="color:#94a3b8">${p.created_at||""}</small></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
+}
+function openPublish(){ document.getElementById("publishBox").classList.remove("hidden"); document.getElementById("publishBox").style.display="flex"; }
+function closePublish(){ document.getElementById("publishBox").classList.add("hidden"); document.getElementById("publishBox").style.display="none"; }
+async function savePost(){
+  let t=document.getElementById("pTitle").value, tx=document.getElementById("pText").value, f=document.getElementById("pFile").files[0];
+  if(!t) return alert("الرجاء إدخال العنوان");
+  let chap = currentChap || "المحتوى العام"; let cat = currentCat || "ملخصات";
+  let fileUrl="";
+  if(f){
+    let fileName = Date.now()+"_"+f.name;
+    let {error:upErr} = await supabaseClient.storage.from("files").upload(fileName, f);
+    if(upErr){ alert("خطأ في رفع الملف: "+upErr.message); return; }
+    let {data:pub} = supabaseClient.storage.from("files").getPublicUrl(fileName);
+    fileUrl = pub.publicUrl;
+  }
+  let {error} = await supabaseClient.from("posts").insert([{title:t, text:tx, user_name:currentUser, subject:currentSub, category:cat, chapter:chap, file_url:fileUrl}]);
+  if(error){ alert("خطأ في النشر: "+error.message); return; }
+  document.getElementById("pTitle").value=""; document.getElementById("pText").value=""; closePublish(); if(currentChap) await renderPosts(); alert("تم النشر بنجاح ✅");
+}
+async function randomQ(){
+  let {data} = await supabaseClient.from("posts").select("*").eq("subject",currentSub).eq("category","أسئلة");
+  document.getElementById("randomBox").innerHTML=data && data.length? `<div class="post"><b>سؤال عشوائي:</b><br>${data[Math.floor(Math.random()*data.length)].title}</div>` : "لا توجد أسئلة في هذه المادة بعد.";
+}
+</script>
+</body>
+</html>
