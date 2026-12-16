@@ -2,56 +2,89 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>منصة الدراسة |</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>منصة الدراسة </title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,Tahoma}
-body{margin:0;background:#0f172a;color:#fff}
-header{background:#1e293b;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-button{background:#22c55e;border:0;color:#fff;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
+body{margin:0;background:#0f172a;color:#fff;padding-bottom:80px}
+header{background:#1e293b;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;gap:10px}
+header b{font-size:18px;white-space:nowrap}
+header span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{background:#22c55e;border:0;color:#fff;padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:bold;font-size:15px}
 button.sec{background:#334155}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
-.card{background:#1e293b;padding:20px;border-radius:16px;cursor:pointer;border:1px solid #334155}
-.card:hover{border-color:#22c55e}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
-.wrap{display:flex;gap:14px;padding:16px;align-items:flex-start}
-.sidebar{width:230px;min-width:230px;background:#1e293b;padding:16px;border-radius:16px;position:sticky;top:75px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px}
+.card{background:#1e293b;padding:18px;border-radius:16px;cursor:pointer;border:1px solid #334155}
+.card:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.wrap{display:flex;gap:14px;padding:14px;align-items:flex-start}
+.sidebar{width:240px;min-width:240px;background:#1e293b;padding:16px;border-radius:16px;position:sticky;top:75px}
 .main{flex:1;min-width:0}
-.post{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:12px;border:1px solid #334155}
-.post img{max-width:100%;border-radius:10px;margin-top:10px}
-.badge{font-size:12px;background:#22c55e;padding:3px 9px;border-radius:999px}
-.center{max-width:420px;margin:70px auto;background:#1e293b;padding:24px;border-radius:18px}
-.hidden{display:none}
-.small{color:#94a3b8;font-size:13px}
+.post{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:12px;border:1px solid #334155;word-break:break-word;overflow:hidden}
+.post img{max-width:100%;border-radius:10px;margin-top:10px;display:block}
+.badge{font-size:12px;background:#22c55e;padding:4px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.center{max-width:420px;margin:60px auto;background:#1e293b;padding:24px;border-radius:18px}
+.hidden{display:none !important}
+.small{color:#94a3b8;font-size:13px;line-height:1.6}
+#publishBox{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:99;padding:0}
+#publishBox.show{display:flex !important}
+.publish-inner{background:#1e293b;width:100%;max-width:520px;padding:20px;border-radius:20px 20px 0 0;max-height:90vh;overflow:auto}
+.fab{position:fixed;bottom:16px;left:16px;right:16px;z-index:30;display:none}
+.fab button{width:100%;padding:15px;font-size:16px;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+@media(max-width:768px){
+  body{padding-bottom:90px}
+  header{padding:12px}
+  header b{font-size:16px}
+  .grid{grid-template-columns:1fr;gap:10px;padding:10px}
+  .card{padding:16px}
+  .card h3{font-size:17px;margin:0 0 4px}
+  .wrap{flex-direction:column;padding:10px}
+  .sidebar{width:100%;min-width:100%;position:static;order:-1;padding:14px}
+  .main{width:100%}
+  .center{margin:20px 12px;padding:20px}
+  .fab{display:block}
+  .sidebar button{padding:13px}
+  h2{font-size:20px}
+  .post{padding:14px}
+}
+@media(min-width:769px){
+  .grid{grid-template-columns:1fr 1fr 1fr}
+}
 </style>
 </head>
 <body>
-<header id="top" class="hidden"><b>📚 منصة الدراسة</b><div><span id="who"></span> <button class="sec" onclick="logout()">تسجيل خروج</button></div></header>
+<header id="top" class="hidden"><b>📚 منصة الدراسة</b><div style="display:flex;align-items:center;gap:8px;min-width:0"><span id="who"></span><button class="sec" onclick="logout()" style="padding:8px 12px;font-size:13px">خروج</button></div></header>
 <div id="login" class="center">
-<h2 style="text-align:center">تسجيل الدخول</h2><p style="text-align:center;color:#94a3b8">منصة خاصة بسيف الله </p>
-<label>المستخدم</label><select id="user"><option>سيف الله</option><option>كريمه</option></select>
+<h2 style="text-align:center;margin:0">تسجيل الدخول</h2><p style="text-align:center;color:#94a3b8">منصة خاصة بسيف الله وكريمه</p>
+<label>المستخدم</label>
+<select id="user">
+<option value="" disabled selected>— اختر المستخدم —</option>
+<option value="سيف الله">سيف الله</option>
+<option value="كريمه">كريمه</option>
+</select>
 <label>كلمة المرور</label><input id="pass" type="password" placeholder="كلمة المرور">
 <button style="width:100%" onclick="doLogin()">دخول</button><p id="err" style="color:#f87171;text-align:center"></p>
 </div>
-<div id="home" class="hidden"><div style="padding:16px 16px 0"><h2 style="margin:0">المواد الدراسية</h2><p class="small">اختر المادة لعرض محتواها</p></div><div class="grid" id="subjects"></div></div>
+<div id="home" class="hidden"><div style="padding:16px 14px 0"><h2 style="margin:0">المواد الدراسية</h2><p class="small">اختر المادة لعرض محتواها</p></div><div class="grid" id="subjects"></div></div>
 <div id="subjectPage" class="hidden">
-<div style="padding:16px"><button class="sec" onclick="show('home')">⬅ العودة للمواد</button> <h2 id="subTitle"></h2></div>
-<div class="wrap"><div class="sidebar"><b>➕ النشر</b><p class="small">يمكنك النشر من هنا في أي قسم</p><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button><hr style="border-color:#334155"><button class="sec" style="width:100%" onclick="randomQ()">🎲 سؤال عشوائي</button><div id="randomBox" style="margin-top:12px"></div></div>
+<div style="padding:16px 14px 0"><button class="sec" onclick="show('home')">⬅ العودة للمواد</button> <h2 id="subTitle"></h2></div>
+<div class="wrap"><div class="sidebar"><b>➕ النشر</b><p class="small">انشر في أي قسم داخل هذه المادة</p><button style="width:100%" onclick="openPublish()">📤 نشر محتوى جديد</button><hr style="border-color:#334155"><button class="sec" style="width:100%" onclick="randomQ()">🎲 سؤال عشوائي</button><div id="randomBox" style="margin-top:12px"></div></div>
 <div class="main">
 <div class="card" onclick="openCat('كتب')"><h3>📕 الكتب</h3><p class="small">كتب المادة</p></div><br>
 <div class="card" onclick="openCat('ملخصات')"><h3>📝 الملخصات</h3><p class="small">ملفات أو صور</p></div><br>
 <div class="card" onclick="openCat('أسئلة')"><h3>❓ أسئلة عن المادة</h3><p class="small">ملفات أو صور</p></div><br>
 <div class="card" onclick="openCat('حل كتاب الواجب')" style="border-color:#f59e0b"><h3>✍️ حل كتاب الواجب</h3><p class="small">حلول واجبات المادة - ملفات أو صور</p></div>
 </div></div></div>
-<div id="catPage" class="hidden"><div style="padding:16px"><button class="sec" onclick="backToSubject()">⬅ العودة</button> <h2 id="catTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div><div class="main" id="chapters"></div></div></div>
-<div id="chapterPage" class="hidden"><div style="padding:16px"><button class="sec" onclick="backToCat()">⬅ العودة</button> <h2 id="chapTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر في هذا القسم</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div><div class="main" id="posts"></div></div></div>
-<div id="publishBox" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99"><div style="background:#1e293b;width:92%;max-width:480px;padding:20px;border-radius:18px"><h3>نشر محتوى جديد</h3><input id="pTitle" placeholder="العنوان - مثال: حل واجب الباب الأول"><textarea id="pText" placeholder="أضف وصفاً..."></textarea><label class="small">إرفاق صورة أو ملف</label><input id="pFile" type="file" accept="image/*,.pdf,.doc,.docx"><button style="width:100%" onclick="savePost()">نشر</button><button class="sec" style="width:100%;margin-top:6px" onclick="closePublish()">إلغاء</button></div></div>
+<div id="catPage" class="hidden"><div style="padding:16px 14px 0"><button class="sec" onclick="backToSubject()">⬅ العودة</button> <h2 id="catTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر</b><br><br><button style="width:100%" onclick="openPublish()">📤 نشر محتوى جديد</button></div><div class="main" id="chapters"></div></div></div>
+<div id="chapterPage" class="hidden"><div style="padding:16px 14px 0"><button class="sec" onclick="backToCat()">⬅ العودة</button> <h2 id="chapTitle"></h2></div><div class="wrap"><div class="sidebar"><b>➕ النشر في هذا القسم</b><br><br><button style="width:100%" onclick="openPublish()">📤 نشر محتوى جديد</button></div><div class="main" id="posts"></div></div></div>
+<div class="fab hidden" id="fabBtn"><button onclick="openPublish()">＋ نشر محتوى جديد</button></div>
+<div id="publishBox"><div class="publish-inner"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">نشر محتوى جديد</h3><button class="sec" onclick="closePublish()" style="padding:6px 12px">✕</button></div><input id="pTitle" placeholder="العنوان - مثال: حل واجب الباب الأول"><textarea id="pText" placeholder="أضف وصفاً..." rows="3"></textarea><label class="small">إرفاق صورة أو ملف</label><input id="pFile" type="file" accept="image/*,.pdf,.doc,.docx"><button style="width:100%" onclick="savePost()">نشر</button><button class="sec" style="width:100%;margin-top:8px" onclick="closePublish()">إلغاء</button></div></div>
 <script>
 const SUPABASE_URL = "https://qgzxpkhfebyrlakqonil.supabase.co";
-const SUPABASE_KEY = "sb_publishable_L9CNLvsyHQUxEHGF87YiNA_N9w1k6bF";
+const SUPABASE_KEY = "PASTE_KEY_HERE";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser="", currentSub="", currentCat="", currentChap="";
+let isLoggedIn = false;
 let users={"سيف الله":"1234","كريمه":"1234"};
 let subjectsData = {
   "فيزياء ميكانيكا": {type:"chapters", count:6, label:"الباب"},
@@ -68,7 +101,7 @@ let subjectsData = {
   "تربية إسلامية": {type:"open"}
 };
 let subjects = Object.keys(subjectsData);
-function doLogin(){ let u=document.getElementById("user").value, p=document.getElementById("pass").value; if(users[u]===p){ currentUser=u; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); } else document.getElementById("err").innerText="كلمة المرور غير صحيحة"; }
+function doLogin(){ let u=document.getElementById("user").value, p=document.getElementById("pass").value; if(!u){ document.getElementById("err").innerText="اختار المستخدم أولاً"; return; } if(users[u]===p){ currentUser=u; isLoggedIn=true; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("fabBtn").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); } else document.getElementById("err").innerText="كلمة المرور غير صحيحة"; }
 function logout(){ location.reload(); }
 function show(id){ ["home","subjectPage","catPage","chapterPage"].forEach(x=>document.getElementById(x).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); if(id==="home") renderSubjects(); }
 function renderSubjects(){ document.getElementById("subjects").innerHTML=subjects.map(s=>{ let info=subjectsData[s]; let desc = info.type==="chapters" ? `${info.count} ${info.label==="الفصل"?"فصول":"أبواب"}` : info.type==="sections" ? "بلاغة • أدب • شعر أندلسي" : "محتوى مفتوح"; return `<div class="card" onclick="openSubject('${s}')"><h3>${s}</h3><p class="small">${desc}</p></div>`; }).join(""); }
@@ -80,17 +113,21 @@ async function openChap(ch){ currentChap=ch; document.getElementById("chapTitle"
 async function renderPosts(){
   let {data, error} = await supabaseClient.from("posts").select("*").eq("subject",currentSub).eq("category",currentCat).eq("chapter",currentChap).order("id",{ascending:false});
   if(error){ document.getElementById("posts").innerHTML="<p class='small'>حدث خطأ في جلب البيانات.</p>"; return; }
-  document.getElementById("posts").innerHTML=data.length? data.map(p=>`<div class="post"><b>${p.title}</b> <span class="badge">${p.user_name}</span><p>${p.text||""}</p>${p.file_url? (p.file_url.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? `<img src="${p.file_url}">` : `<a href="${p.file_url}" target="_blank" style="color:#22c55e">فتح الملف 📎</a>`) : ""}<br><small style="color:#94a3b8">${p.created_at||""}</small></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
+  document.getElementById("posts").innerHTML=data.length? data.map(p=>`<div class="post"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${p.title}</b> <span class="badge">${p.user_name}</span></div><p>${p.text||""}</p>${p.file_url? (p.file_url.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? `<img src="${p.file_url}">` : `<a href="${p.file_url}" target="_blank" style="color:#22c55e">فتح الملف 📎</a>`) : ""}<br><small style="color:#94a3b8">${p.created_at||""}</small></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
 }
-function openPublish(){ document.getElementById("publishBox").classList.remove("hidden"); document.getElementById("publishBox").style.display="flex"; }
-function closePublish(){ document.getElementById("publishBox").classList.add("hidden"); document.getElementById("publishBox").style.display="none"; }
+function openPublish(){
+  if(!isLoggedIn){ alert("سجل دخول أولاً"); return; }
+  document.getElementById("publishBox").classList.add("show");
+}
+function closePublish(){ document.getElementById("publishBox").classList.remove("show"); }
 async function savePost(){
+  if(!isLoggedIn) return;
   let t=document.getElementById("pTitle").value, tx=document.getElementById("pText").value, f=document.getElementById("pFile").files[0];
   if(!t) return alert("الرجاء إدخال العنوان");
   let chap = currentChap || "المحتوى العام"; let cat = currentCat || "ملخصات";
   let fileUrl="";
   if(f){
-    let fileName = Date.now()+"_"+f.name;
+    let fileName = Date.now()+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     let {error:upErr} = await supabaseClient.storage.from("files").upload(fileName, f);
     if(upErr){ alert("خطأ في رفع الملف: "+upErr.message); return; }
     let {data:pub} = supabaseClient.storage.from("files").getPublicUrl(fileName);
@@ -104,6 +141,7 @@ async function randomQ(){
   let {data} = await supabaseClient.from("posts").select("*").eq("subject",currentSub).eq("category","أسئلة");
   document.getElementById("randomBox").innerHTML=data && data.length? `<div class="post"><b>سؤال عشوائي:</b><br>${data[Math.floor(Math.random()*data.length)].title}</div>` : "لا توجد أسئلة في هذه المادة بعد.";
 }
+closePublish();
 </script>
 </body>
 </html>
