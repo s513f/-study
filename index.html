@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>منصة الدراسة </title>
+<title>منصة الدراسة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,Tahoma}
@@ -55,7 +55,7 @@ input,select,textarea{width:100%;padding:12px;margin:7px 0;border-radius:12px;bo
 <body>
 <header id="top" class="hidden"><b>📚 منصة الدراسة</b><div style="display:flex;align-items:center;gap:8px;min-width:0"><span id="who"></span><button class="sec" onclick="logout()" style="padding:8px 12px;font-size:13px">خروج</button></div></header>
 <div id="login" class="center">
-<h2 style="text-align:center;margin:0">تسجيل الدخول</h2><p style="text-align:center;color:#94a3b8">منصة خاصة بسيف الله وكريمه</p>
+<h2 style="text-align:center;margin:0">تسجيل الدخول</h2><p style="text-align:center;color:#94a3b8">منصة دراسية خاصة</p>
 <label>المستخدم</label>
 <select id="user">
 <option value="" disabled selected>— اختر المستخدم —</option>
@@ -113,7 +113,14 @@ async function openChap(ch){ currentChap=ch; document.getElementById("chapTitle"
 async function renderPosts(){
   let {data, error} = await supabaseClient.from("posts").select("*").eq("subject",currentSub).eq("category",currentCat).eq("chapter",currentChap).order("id",{ascending:false});
   if(error){ document.getElementById("posts").innerHTML="<p class='small'>حدث خطأ في جلب البيانات.</p>"; return; }
-  document.getElementById("posts").innerHTML=data.length? data.map(p=>`<div class="post"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${p.title}</b> <span class="badge">${p.user_name}</span></div><p>${p.text||""}</p>${p.file_url? (p.file_url.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? `<img src="${p.file_url}">` : `<a href="${p.file_url}" target="_blank" style="color:#22c55e">فتح الملف 📎</a>`) : ""}<br><small style="color:#94a3b8">${p.created_at||""}</small></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
+  document.getElementById("posts").innerHTML=data.length? data.map(p=>`<div class="post"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${p.title}</b> <span class="badge">${p.user_name}</span></div><p>${p.text||""}</p>${p.file_url? (p.file_url.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? `<img src="${p.file_url}">` : `<a href="${p.file_url}" target="_blank" style="color:#22c55e">فتح الملف 📎</a>`) : ""}<br><small style="color:#94a3b8">${p.created_at||""}</small><br><br><button class="sec" style="background:#ef4444;padding:8px 14px;font-size:13px" onclick="deletePost(${p.id})">🗑️ حذف المنشور</button></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
+}
+async function deletePost(id){
+  if(!confirm("متأكد تبي تحذف المنشور هذا؟")) return;
+  let {error} = await supabaseClient.from("posts").delete().eq("id", id);
+  if(error){ alert("خطأ في الحذف: "+error.message); return; }
+  await renderPosts();
+  alert("تم الحذف ✅");
 }
 function openPublish(){
   if(!isLoggedIn){ alert("سجل دخول أولاً"); return; }
