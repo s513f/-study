@@ -2,95 +2,245 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مشروع الدراسة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الدراسة | سيف الله وكريمه</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#0f172a;color:#fff}
-header{background:#1e293b;padding:14px;display:flex;justify-content:space-between;align-items:center}
-button{background:#2563eb;color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
-button.secondary{background:#334155} button.red{background:#ef4444} button.purple{background:#7c3aed}
-input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
-.card{background:#1e293b;margin:12px;padding:15px;border-radius:16px}
+*{box-sizing:border-box;font-family:system-ui, Tahoma}
+body{margin:0;background:#0f172a;color:#fff}
+header{background:#1e293b;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header b{font-size:20px}
+button{background:#22c55e;border:0;color:#fff;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
+button.sec{background:#334155} button.purple{background:#7c3aed}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
+.card{background:#1e293b;padding:20px;border-radius:16px;cursor:pointer;border:1px solid #334155;transition:.2s}
+.card:hover{border-color:#22c55e;transform:translateY(-2px)}
+.card h3{margin:0 0 6px}
+.card p{margin:0;color:#94a3b8;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}}
+.wrap{display:flex;gap:14px;padding:16px;align-items:flex-start}
+.sidebar{width:230px;min-width:230px;background:#1e293b;padding:16px;border-radius:16px;position:sticky;top:75px}
+.main{flex:1;min-width:0}
+.post{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:12px;border:1px solid #334155}
+.post img{max-width:100%;border-radius:10px;margin-top:10px}
+.badge{font-size:12px;background:#22c55e;padding:3px 9px;border-radius:999px}
+.center{max-width:420px;margin:70px auto;background:#1e293b;padding:24px;border-radius:18px}
 .hidden{display:none}
-.bell{font-size:22px;cursor:pointer;position:relative} .badge{background:#ef4444;color:#fff;padding:2px 7px;border-radius:20px;font-size:12px;position:absolute;top:-8px;left:-8px}
-.tabs{display:flex;gap:8px;padding:0 12px} .tabs button{background:#334155} .tabs button.active{background:#2563eb}
-.item{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
-.ann{background:#7c3aed} .notif{background:#0ea5e9}
-.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:99;padding:16px;overflow:auto} .modal-box{background:#1e293b;padding:16px;border-radius:16px;max-width:500px;margin:20px auto}
+.small{color:#94a3b8;font-size:13px;line-height:1.6}
+.bell{font-size:22px;cursor:pointer;position:relative} .notifBadge{background:#ef4444;color:#fff;padding:2px 7px;border-radius:20px;font-size:12px;position:absolute;top:-8px;left:-8px}
+.annBox{background:#7c3aed;padding:14px;border-radius:14px;margin-bottom:12px}
+.notifItem{background:#0ea5e9;padding:12px;border-radius:12px;margin:8px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;padding:16px;overflow:auto}
+.modal-box{background:#1e293b;padding:20px;border-radius:18px;max-width:520px;margin:20px auto}
 </style>
 </head>
 <body>
 
-<header id="topBar" class="hidden">
-<b>📚 مشروع الدراسة</b>
-<div style="display:flex;gap:12px;align-items:center">
-<span class="bell" onclick="openNotif()">🔔 <span id="badge" class="badge hidden">0</span></span>
-<span id="who"></span>
-<button class="secondary" onclick="logout()">خروج</button>
-</div>
+<header id="top" class="hidden">
+  <b>📚 منصة الدراسة</b>
+  <div style="display:flex;gap:12px;align-items:center">
+    <span class="bell" onclick="openNotif()">🔔 <span id="notifBadge" class="notifBadge hidden">0</span></span>
+    <button class="sec" onclick="openAnn()">📢 الإعلانات العامة</button>
+    <span id="who"></span> <button class="sec" onclick="logout()">تسجيل خروج</button>
+  </div>
 </header>
 
-<div id="loginBox" class="card">
-<h2>تسجيل الدخول</h2>
-<input id="loginName" placeholder="اكتب اسمك">
-<button onclick="login()" style="width:100%">دخول</button>
+<div id="login" class="center">
+  <h2 style="text-align:center;margin-top:0">تسجيل الدخول</h2>
+  <p style="text-align:center;color:#94a3b8">منصة خاصة بسيف الله وكريمه</p>
+  <label>المستخدم</label>
+  <select id="user"><option>سيف الله</option><option>كريمه</option></select>
+  <label>كلمة المرور</label>
+  <input id="pass" type="password" placeholder="كلمة المرور">
+  <button style="width:100%" onclick="doLogin()">دخول</button>
+  <p id="err" style="color:#f87171;text-align:center"></p>
+  <p class="small" style="text-align:center">للتجربة: كلمة المرور للاثنين هي 1234</p>
 </div>
 
-<div id="app" class="hidden">
-<div class="tabs">
-<button id="t-home" class="active" onclick="showTab('home')">الرئيسية</button>
-<button id="t-ann" onclick="showTab('ann')">الإعلانات العامة</button>
-<button id="t-posts" onclick="showTab('posts')">المنشورات</button>
+<div id="home" class="hidden">
+  <div style="padding:16px 16px 0"><h2 style="margin:0">المواد الدراسية</h2><p class="small">اختر المادة لعرض محتواها</p></div>
+  <!-- الإعلانات العامة - تبان بعد الدخول بس -->
+  <div style="padding:0 16px"><div id="homeAnn"></div></div>
+  <div class="grid" id="subjects"></div>
 </div>
 
-<div id="tab-home">
-<div class="card"><h3>أهلاً <span id="name"></span></h3><div id="lastAnn">لا إعلانات</div></div>
-<div class="card"><h3>المنشورات</h3><div id="postsHome"></div></div>
+<div id="subjectPage" class="hidden">
+  <div style="padding:16px"><button class="sec" onclick="show('home')">⬅ العودة للمواد</button> <h2 id="subTitle"></h2></div>
+  <div class="wrap">
+    <div class="sidebar">
+      <b>➕ النشر</b><p class="small">يمكنك النشر من هنا في أي قسم</p>
+      <button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button>
+      <hr style="border-color:#334155">
+      <button class="sec" style="width:100%" onclick="randomQ()">🎲 سؤال عشوائي</button>
+      <div id="randomBox" style="margin-top:12px"></div>
+    </div>
+    <div class="main">
+      <div class="card" onclick="openCat('كتب')"><h3>📕 الكتب</h3><p>كتب المادة</p></div><br>
+      <div class="card" onclick="openCat('ملخصات')"><h3>📝 الملخصات</h3><p>ملفات أو صور</p></div><br>
+      <div class="card" onclick="openCat('أسئلة')"><h3>❓ أسئلة عن المادة</h3><p>ملفات أو صور</p></div><br>
+      <div class="card" onclick="openCat('حل كتاب الواجب')" style="border-color:#f59e0b"><h3>✍️ حل كتاب الواجب</h3><p>حلول واجبات المادة - ملفات أو صور</p></div>
+    </div>
+  </div>
 </div>
 
-<div id="tab-ann" class="hidden">
-<div class="card"><h3>الإعلانات العامة</h3><textarea id="annText" placeholder="اكتب إعلان عام..."></textarea><button class="purple" onclick="addAnn()">نشر إعلان</button><div id="annList"></div></div>
+<div id="catPage" class="hidden">
+  <div style="padding:16px"><button class="sec" onclick="backToSubject()">⬅ العودة</button> <h2 id="catTitle"></h2></div>
+  <div class="wrap">
+    <div class="sidebar"><b>➕ النشر</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div>
+    <div class="main" id="chapters"></div>
+  </div>
 </div>
 
-<div id="tab-posts" class="hidden">
-<div class="card"><h3>المنشورات</h3><input id="postTitle" placeholder="عنوان"><textarea id="postText" placeholder="اكتب منشور..."></textarea><button onclick="addPost()">نشر</button><div id="postsList"></div></div>
-</div>
+<div id="chapterPage" class="hidden">
+  <div style="padding:16px"><button class="sec" onclick="backToCat()">⬅ العودة</button> <h2 id="chapTitle"></h2></div>
+  <div class="wrap">
+    <div class="sidebar"><b>➕ النشر في هذا القسم</b><br><br><button style="width:100%" onclick="openPublish()">نشر محتوى جديد</button></div>
+    <div class="main" id="posts"></div>
+  </div>
 </div>
 
+<div id="publishBox" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:99">
+  <div style="background:#1e293b;width:92%;max-width:480px;padding:20px;border-radius:18px">
+    <h3 style="margin-top:0">نشر محتوى جديد</h3>
+    <input id="pTitle" placeholder="العنوان - مثال: حل واجب الباب الأول">
+    <textarea id="pText" placeholder="أضف وصفاً للمحتوى..."></textarea>
+    <label class="small">إرفاق صورة أو ملف</label>
+    <input id="pFile" type="file" accept="image/*,.pdf,.doc,.docx">
+    <button style="width:100%" onclick="savePost()">نشر</button>
+    <button class="sec" style="width:100%;margin-top:6px" onclick="closePublish()">إلغاء</button>
+  </div>
+</div>
+
+<!-- نافذة الإعلانات العامة -->
+<div id="annModal" class="modal hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📢 الإعلانات العامة</h3><button class="sec" onclick="closeAnn()">X</button></div>
+    <textarea id="annText" placeholder="اكتب إعلان عام..."></textarea>
+    <button class="purple" style="width:100%" onclick="addAnn()">نشر إعلان</button>
+    <div id="annList" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- نافذة كل الإشعارات -->
 <div id="notifModal" class="modal hidden">
-<div class="modal-box">
-<div style="display:flex;justify-content:space-between"><h3>كل الإشعارات</h3><button class="secondary" onclick="closeNotif()">X</button></div>
-<div id="notifList"></div>
-<button class="secondary" onclick="clearNotif()">مسح الكل</button>
-</div>
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🔔 كل الإشعارات</h3><button class="sec" onclick="closeNotif()">X</button></div>
+    <div id="notifList" style="margin-top:12px"></div>
+    <button class="sec" style="width:100%;margin-top:10px" onclick="clearNotif()">مسح الكل</button>
+  </div>
 </div>
 
 <script>
-let me=localStorage.getItem('study_me')||'';
-function get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
-function set(k,v){localStorage.setItem(k,JSON.stringify(v))}
-function login(){const n=document.getElementById('loginName').value.trim();if(!n)return;me=n;localStorage.setItem('study_me',n);showApp();}
-function logout(){localStorage.removeItem('study_me');location.reload();}
-function showApp(){document.getElementById('loginBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');const t=document.getElementById('topBar');t.classList.remove('hidden');t.style.display='flex';document.getElementById('who').innerText=me;document.getElementById('name').innerText=me;loadAll();}
-function showTab(t){['home','ann','posts'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));document.getElementById('tab-'+t).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('t-'+t).classList.add('active');}
-function openNotif(){document.getElementById('notifModal').classList.remove('hidden');loadAll();document.getElementById('badge').classList.add('hidden');}
-function closeNotif(){document.getElementById('notifModal').classList.add('hidden');}
-function loadAll(){
-  const anns=get('anns'); const posts=get('posts'); const notifs=get('notifs');
-  document.getElementById('annList').innerHTML=anns.map(a=>`<div class="item ann"><div><b>${a.text}</b><br><small>${a.author} - ${a.date}</small></div><button class="red" onclick="delAnn('${a.id}')">حذف</button></div>`).join('')||"لا إعلانات";
-  document.getElementById('lastAnn').innerHTML=anns[0]?`<b>📢 ${anns[0].text}</b><br><small>${anns[0].author}</small>`:"لا إعلانات";
-  document.getElementById('postsList').innerHTML=posts.map(p=>`<div class="item"><div><b>${p.title}</b><p>${p.content}</p><small>${p.author}</small></div><button class="red" onclick="delPost('${p.id}')">حذف</button></div>`).join('')||"لا منشورات";
-  document.getElementById('postsHome').innerHTML=posts.slice(0,3).map(p=>`<div class="item"><div><b>${p.title}</b><p>${p.content}</p></div></div>`).join('')||"لا منشورات";
-  document.getElementById('notifList').innerHTML=notifs.map(n=>`<div class="item notif"><div><b>${n.title}</b><p>${n.text}</p><small>${n.date}</small></div></div>`).join('')||"لا إشعارات";
-  if(notifs.length>0){const b=document.getElementById('badge');b.innerText=notifs.length;b.classList.remove('hidden');}
+let currentUser="", currentSub="", currentCat="", currentChap="";
+let users={"سيف الله":"1234","كريمه":"1234"};
+let subjectsData = {
+  "فيزياء ميكانيكا": {type:"chapters", count:6, label:"الباب"},
+  "إنجليزي": {type:"chapters", count:8, label:"الباب"},
+  "تقنية": {type:"chapters", count:7, label:"الباب"},
+  "اللغوية": {type:"open", label:"المحتوى العام"},
+  "الأدبية": {type:"sections", sections:["بلاغة","أدب","شعر أندلسي"]},
+  "إحصاء": {type:"chapters", count:6, label:"الباب"},
+  "أحياء": {type:"chapters", count:6, label:"الباب"},
+  "كيمياء": {type:"chapters", count:7, label:"الباب"},
+  "قرآن": {type:"chapters", count:2, label:"الفصل"},
+  "رياضيات": {type:"chapters", count:8, label:"الباب"},
+  "كهربائية": {type:"chapters", count:9, label:"الباب"},
+  "تربية إسلامية": {type:"open", label:"المحتوى العام"}
+};
+let subjects = Object.keys(subjectsData);
+let posts = JSON.parse(localStorage.getItem("posts")||"[]");
+let anns = JSON.parse(localStorage.getItem("anns")||"[]");
+let notifs = JSON.parse(localStorage.getItem("notifs")||"[]");
+
+function doLogin(){
+  let u=document.getElementById("user").value, p=document.getElementById("pass").value;
+  if(users[u]===p){ currentUser=u; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); updateBadge(); }
+  else document.getElementById("err").innerText="كلمة المرور غير صحيحة";
 }
-function pushNotif(title,text){const n=get('notifs');n.unshift({title,text,date:new Date().toLocaleString('ar-LY')});set('notifs',n);}
-function addAnn(){const t=document.getElementById('annText').value.trim();if(!t)return;const a=get('anns');a.unshift({id:Date.now()+'',text:t,author:me,date:new Date().toLocaleString('ar-LY')});set('anns',a);pushNotif('إعلان عام جديد',me+' : '+t);document.getElementById('annText').value='';loadAll();}
-function addPost(){const ti=document.getElementById('postTitle').value;const c=document.getElementById('postText').value.trim();if(!c)return;const p=get('posts');p.unshift({id:Date.now()+'',title:ti,content:c,author:me});set('posts',p);pushNotif('منشور جديد',me+' نشر: '+ti);document.getElementById('postText').value='';document.getElementById('postTitle').value='';loadAll();}
-function delAnn(id){set('anns',get('anns').filter(a=>a.id!==id));loadAll();}
-function delPost(id){set('posts',get('posts').filter(p=>p.id!==id));loadAll();}
-function clearNotif(){set('notifs',[]);loadAll();}
-if(me) showApp();
+function logout(){ location.reload(); }
+function show(id){ ["home","subjectPage","catPage","chapterPage"].forEach(x=>document.getElementById(x).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); if(id==="home") renderSubjects(); }
+function renderSubjects(){
+  document.getElementById("subjects").innerHTML=subjects.map(s=>{
+    let info=subjectsData[s];
+    let desc = info.type==="chapters" ? `${info.count} ${info.label === "الفصل" ? "فصول" : "أبواب"}` : info.type==="sections" ? "بلاغة • أدب • شعر أندلسي" : "محتوى مفتوح";
+    return `<div class="card" onclick="openSubject('${s}')"><h3>${s}</h3><p>${desc}</p></div>`;
+  }).join("");
+  // الإعلانات في الرئيسية
+  document.getElementById("homeAnn").innerHTML = anns.length ? `<div class="annBox"><b>📢 آخر إعلان: ${anns[0].text}</b><br><small>${anns[0].author} - ${anns[0].date}</small> <button class="sec" style="float:left" onclick="openAnn()">عرض الكل</button><div style="clear:both"></div></div>` : "";
+}
+function openSubject(s){ currentSub=s; document.getElementById("subTitle").innerText=s; show("subjectPage"); }
+function openCat(c){
+  currentCat=c;
+  document.getElementById("catTitle").innerText=currentSub+" - "+c;
+  let info=subjectsData[currentSub];
+  let html="";
+  if(info.type==="chapters"){
+    for(let i=1;i<=info.count;i++){
+      let name = info.label+" "+["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع"][i-1];
+      html+=`<div class="card" onclick="openChap('${name}')"><h3>${name}</h3><p>${currentCat}</p></div><br>`;
+    }
+  } else if(info.type==="open"){
+    html=`<div class="card" onclick="openChap('المحتوى العام')"><h3>المحتوى العام</h3><p>جميع منشورات ${currentSub} - ${currentCat}</p></div>`;
+  } else if(info.type==="sections"){
+    info.sections.forEach(sec=>{ html+=`<div class="card" onclick="openChap('${sec}')"><h3>${sec}</h3><p>${currentCat}</p></div><br>`; });
+  }
+  document.getElementById("chapters").innerHTML=html;
+  show("catPage");
+}
+function backToSubject(){ show("subjectPage"); }
+function backToCat(){ openCat(currentCat); }
+function openChap(ch){ currentChap=ch; document.getElementById("chapTitle").innerText=currentSub+" / "+currentCat+" / "+ch; renderPosts(); show("chapterPage"); }
+function renderPosts(){
+  let list=posts.filter(p=>p.sub===currentSub && p.cat===currentCat && p.chap===currentChap);
+  document.getElementById("posts").innerHTML=list.length? list.map(p=>`<div class="post"><b>${p.title}</b> <span class="badge">${p.user}</span><p>${p.text}</p>${p.img?`<img src="${p.img}">`:""}<small style="color:#94a3b8">${p.date}</small></div>`).join("") : "<p class='small'>لا يوجد محتوى في هذا القسم بعد. كن أول من ينشر.</p>";
+}
+function openPublish(){ document.getElementById("publishBox").classList.remove("hidden"); document.getElementById("publishBox").style.display="flex"; }
+function closePublish(){ document.getElementById("publishBox").classList.add("hidden"); document.getElementById("publishBox").style.display="none"; }
+
+// ===== الإعلانات العامة =====
+function openAnn(){ document.getElementById("annModal").classList.remove("hidden"); renderAnn(); }
+function closeAnn(){ document.getElementById("annModal").classList.add("hidden"); }
+function renderAnn(){ document.getElementById("annList").innerHTML = anns.length ? anns.map(a=>`<div class="annBox"><b>${a.text}</b><br><small>${a.author} - ${a.date}</small><br><button class="sec" onclick="delAnn('${a.id}')">حذف</button></div>`).join("") : "لا إعلانات بعد"; }
+function addAnn(){
+  let t=document.getElementById("annText").value.trim(); if(!t) return;
+  anns.unshift({id:Date.now()+'',text:t,author:currentUser,date:new Date().toLocaleString("ar-LY")});
+  localStorage.setItem("anns",JSON.stringify(anns));
+  pushNotif("إعلان عام جديد", currentUser+" : "+t);
+  document.getElementById("annText").value=""; renderAnn(); renderSubjects();
+}
+function delAnn(id){ anns=anns.filter(a=>a.id!==id); localStorage.setItem("anns",JSON.stringify(anns)); renderAnn(); renderSubjects(); }
+
+// ===== الإشعارات - من أي مسار =====
+function pushNotif(title,text){
+  notifs.unshift({title,text,date:new Date().toLocaleString("ar-LY")});
+  localStorage.setItem("notifs",JSON.stringify(notifs));
+  updateBadge();
+}
+function updateBadge(){ let b=document.getElementById("notifBadge"); if(notifs.length>0){ b.innerText=notifs.length; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
+function openNotif(){ document.getElementById("notifModal").classList.remove("hidden"); renderNotif(); document.getElementById("notifBadge").classList.add("hidden"); }
+function closeNotif(){ document.getElementById("notifModal").classList.add("hidden"); }
+function renderNotif(){ document.getElementById("notifList").innerHTML = notifs.length ? notifs.map(n=>`<div class="notifItem"><b>${n.title}</b><p style="margin:4px 0">${n.text}</p><small>${n.date}</small></div>`).join("") : "لا إشعارات"; }
+function clearNotif(){ notifs=[]; localStorage.setItem("notifs",JSON.stringify(notifs)); renderNotif(); updateBadge(); }
+
+function savePost(){
+  let t=document.getElementById("pTitle").value, tx=document.getElementById("pText").value, f=document.getElementById("pFile").files[0];
+  if(!t) return alert("الرجاء إدخال العنوان");
+  if(!currentSub) return alert("اختر المادة أولاً");
+  let chap = currentChap || "المحتوى العام";
+  let cat = currentCat || "ملخصات";
+  let done=(img)=>{
+    posts.push({sub:currentSub,cat:cat,chap:chap,title:t,text:tx,user:currentUser,img:img||"",date:new Date().toLocaleString("ar-LY")});
+    localStorage.setItem("posts",JSON.stringify(posts));
+    // إشعار من أي مسار - منشور جديد
+    pushNotif("منشور جديد", currentUser+" نشر في "+currentSub+" / "+cat+" / "+chap+" : "+t);
+    document.getElementById("pTitle").value=""; document.getElementById("pText").value=""; closePublish(); if(currentChap) renderPosts(); alert("تم النشر بنجاح");
+  };
+  if(f && f.type.startsWith("image/")){ let r=new FileReader(); r.onload=e=>done(e.target.result); r.readAsDataURL(f); } else done("");
+}
+function randomQ(){
+  let list=posts.filter(p=>p.sub===currentSub && p.cat==="أسئلة");
+  document.getElementById("randomBox").innerHTML=list.length? `<div class="post"><b>سؤال عشوائي:</b><br>${list[Math.floor(Math.random()*list.length)].title}</div>` : "لا توجد أسئلة في هذه المادة بعد.";
+}
 </script>
 </body>
 </html>
