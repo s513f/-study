@@ -10,7 +10,7 @@ body{margin:0;background:#0f172a;color:#fff}
 header{background:#1e293b;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 header b{font-size:20px}
 button{background:#22c55e;border:0;color:#fff;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
-button.sec{background:#334155} button.purple{background:#7c3aed}
+button.sec{background:#334155}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
 .card{background:#1e293b;padding:20px;border-radius:16px;cursor:pointer;border:1px solid #334155;transition:.2s}
 .card:hover{border-color:#22c55e;transform:translateY(-2px)}
@@ -27,22 +27,13 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 .center{max-width:420px;margin:70px auto;background:#1e293b;padding:24px;border-radius:18px}
 .hidden{display:none}
 .small{color:#94a3b8;font-size:13px;line-height:1.6}
-.bell{font-size:22px;cursor:pointer;position:relative} .notifBadge{background:#ef4444;color:#fff;padding:2px 7px;border-radius:20px;font-size:12px;position:absolute;top:-8px;left:-8px}
-.annBox{background:#7c3aed;padding:14px;border-radius:14px;margin-bottom:12px}
-.notifItem{background:#0ea5e9;padding:12px;border-radius:12px;margin:8px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;padding:16px;overflow:auto}
-.modal-box{background:#1e293b;padding:20px;border-radius:18px;max-width:520px;margin:20px auto}
 </style>
 </head>
 <body>
 
 <header id="top" class="hidden">
   <b>📚 منصة الدراسة</b>
-  <div style="display:flex;gap:12px;align-items:center">
-    <span class="bell" onclick="openNotif()">🔔 <span id="notifBadge" class="notifBadge hidden">0</span></span>
-    <button class="sec" onclick="openAnn()">📢 الإعلانات العامة</button>
-    <span id="who"></span> <button class="sec" onclick="logout()">تسجيل خروج</button>
-  </div>
+  <div><span id="who"></span> <button class="sec" onclick="logout()">تسجيل خروج</button></div>
 </header>
 
 <div id="login" class="center">
@@ -59,8 +50,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
 
 <div id="home" class="hidden">
   <div style="padding:16px 16px 0"><h2 style="margin:0">المواد الدراسية</h2><p class="small">اختر المادة لعرض محتواها</p></div>
-  <!-- الإعلانات العامة - تبان بعد الدخول بس -->
-  <div style="padding:0 16px"><div id="homeAnn"></div></div>
   <div class="grid" id="subjects"></div>
 </div>
 
@@ -111,25 +100,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;bo
   </div>
 </div>
 
-<!-- نافذة الإعلانات العامة -->
-<div id="annModal" class="modal hidden">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📢 الإعلانات العامة</h3><button class="sec" onclick="closeAnn()">X</button></div>
-    <textarea id="annText" placeholder="اكتب إعلان عام..."></textarea>
-    <button class="purple" style="width:100%" onclick="addAnn()">نشر إعلان</button>
-    <div id="annList" style="margin-top:12px"></div>
-  </div>
-</div>
-
-<!-- نافذة كل الإشعارات -->
-<div id="notifModal" class="modal hidden">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🔔 كل الإشعارات</h3><button class="sec" onclick="closeNotif()">X</button></div>
-    <div id="notifList" style="margin-top:12px"></div>
-    <button class="sec" style="width:100%;margin-top:10px" onclick="clearNotif()">مسح الكل</button>
-  </div>
-</div>
-
 <script>
 let currentUser="", currentSub="", currentCat="", currentChap="";
 let users={"سيف الله":"1234","كريمه":"1234"};
@@ -149,12 +119,9 @@ let subjectsData = {
 };
 let subjects = Object.keys(subjectsData);
 let posts = JSON.parse(localStorage.getItem("posts")||"[]");
-let anns = JSON.parse(localStorage.getItem("anns")||"[]");
-let notifs = JSON.parse(localStorage.getItem("notifs")||"[]");
-
 function doLogin(){
   let u=document.getElementById("user").value, p=document.getElementById("pass").value;
-  if(users[u]===p){ currentUser=u; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); updateBadge(); }
+  if(users[u]===p){ currentUser=u; document.getElementById("login").classList.add("hidden"); document.getElementById("top").classList.remove("hidden"); document.getElementById("who").innerText="مرحباً، "+u; show("home"); }
   else document.getElementById("err").innerText="كلمة المرور غير صحيحة";
 }
 function logout(){ location.reload(); }
@@ -165,8 +132,6 @@ function renderSubjects(){
     let desc = info.type==="chapters" ? `${info.count} ${info.label === "الفصل" ? "فصول" : "أبواب"}` : info.type==="sections" ? "بلاغة • أدب • شعر أندلسي" : "محتوى مفتوح";
     return `<div class="card" onclick="openSubject('${s}')"><h3>${s}</h3><p>${desc}</p></div>`;
   }).join("");
-  // الإعلانات في الرئيسية
-  document.getElementById("homeAnn").innerHTML = anns.length ? `<div class="annBox"><b>📢 آخر إعلان: ${anns[0].text}</b><br><small>${anns[0].author} - ${anns[0].date}</small> <button class="sec" style="float:left" onclick="openAnn()">عرض الكل</button><div style="clear:both"></div></div>` : "";
 }
 function openSubject(s){ currentSub=s; document.getElementById("subTitle").innerText=s; show("subjectPage"); }
 function openCat(c){
@@ -196,45 +161,13 @@ function renderPosts(){
 }
 function openPublish(){ document.getElementById("publishBox").classList.remove("hidden"); document.getElementById("publishBox").style.display="flex"; }
 function closePublish(){ document.getElementById("publishBox").classList.add("hidden"); document.getElementById("publishBox").style.display="none"; }
-
-// ===== الإعلانات العامة =====
-function openAnn(){ document.getElementById("annModal").classList.remove("hidden"); renderAnn(); }
-function closeAnn(){ document.getElementById("annModal").classList.add("hidden"); }
-function renderAnn(){ document.getElementById("annList").innerHTML = anns.length ? anns.map(a=>`<div class="annBox"><b>${a.text}</b><br><small>${a.author} - ${a.date}</small><br><button class="sec" onclick="delAnn('${a.id}')">حذف</button></div>`).join("") : "لا إعلانات بعد"; }
-function addAnn(){
-  let t=document.getElementById("annText").value.trim(); if(!t) return;
-  anns.unshift({id:Date.now()+'',text:t,author:currentUser,date:new Date().toLocaleString("ar-LY")});
-  localStorage.setItem("anns",JSON.stringify(anns));
-  pushNotif("إعلان عام جديد", currentUser+" : "+t);
-  document.getElementById("annText").value=""; renderAnn(); renderSubjects();
-}
-function delAnn(id){ anns=anns.filter(a=>a.id!==id); localStorage.setItem("anns",JSON.stringify(anns)); renderAnn(); renderSubjects(); }
-
-// ===== الإشعارات - من أي مسار =====
-function pushNotif(title,text){
-  notifs.unshift({title,text,date:new Date().toLocaleString("ar-LY")});
-  localStorage.setItem("notifs",JSON.stringify(notifs));
-  updateBadge();
-}
-function updateBadge(){ let b=document.getElementById("notifBadge"); if(notifs.length>0){ b.innerText=notifs.length; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
-function openNotif(){ document.getElementById("notifModal").classList.remove("hidden"); renderNotif(); document.getElementById("notifBadge").classList.add("hidden"); }
-function closeNotif(){ document.getElementById("notifModal").classList.add("hidden"); }
-function renderNotif(){ document.getElementById("notifList").innerHTML = notifs.length ? notifs.map(n=>`<div class="notifItem"><b>${n.title}</b><p style="margin:4px 0">${n.text}</p><small>${n.date}</small></div>`).join("") : "لا إشعارات"; }
-function clearNotif(){ notifs=[]; localStorage.setItem("notifs",JSON.stringify(notifs)); renderNotif(); updateBadge(); }
-
 function savePost(){
   let t=document.getElementById("pTitle").value, tx=document.getElementById("pText").value, f=document.getElementById("pFile").files[0];
   if(!t) return alert("الرجاء إدخال العنوان");
   if(!currentSub) return alert("اختر المادة أولاً");
   let chap = currentChap || "المحتوى العام";
   let cat = currentCat || "ملخصات";
-  let done=(img)=>{
-    posts.push({sub:currentSub,cat:cat,chap:chap,title:t,text:tx,user:currentUser,img:img||"",date:new Date().toLocaleString("ar-LY")});
-    localStorage.setItem("posts",JSON.stringify(posts));
-    // إشعار من أي مسار - منشور جديد
-    pushNotif("منشور جديد", currentUser+" نشر في "+currentSub+" / "+cat+" / "+chap+" : "+t);
-    document.getElementById("pTitle").value=""; document.getElementById("pText").value=""; closePublish(); if(currentChap) renderPosts(); alert("تم النشر بنجاح");
-  };
+  let done=(img)=>{ posts.push({sub:currentSub,cat:cat,chap:chap,title:t,text:tx,user:currentUser,img:img||"",date:new Date().toLocaleString("ar-LY")}); localStorage.setItem("posts",JSON.stringify(posts)); document.getElementById("pTitle").value=""; document.getElementById("pText").value=""; closePublish(); if(currentChap) renderPosts(); alert("تم النشر بنجاح"); };
   if(f && f.type.startsWith("image/")){ let r=new FileReader(); r.onload=e=>done(e.target.result); r.readAsDataURL(f); } else done("");
 }
 function randomQ(){
