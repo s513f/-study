@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مشروع الدراسة</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#0f172a;color:#fff}
-header{background:#1e293b;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header{background:#1e293b;padding:14px;display:flex;justify-content:space-between;align-items:center}
 button{background:#2563eb;color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:bold}
 button.secondary{background:#334155} button.red{background:#ef4444} button.purple{background:#7c3aed}
 input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff}
@@ -15,15 +14,13 @@ input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1p
 .hidden{display:none}
 .bell{font-size:22px;cursor:pointer;position:relative} .badge{background:#ef4444;color:#fff;padding:2px 7px;border-radius:20px;font-size:12px;position:absolute;top:-8px;left:-8px}
 .tabs{display:flex;gap:8px;padding:0 12px} .tabs button{background:#334155} .tabs button.active{background:#2563eb}
-.item{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
 .ann{background:#7c3aed} .notif{background:#0ea5e9}
-.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:99;padding:16px;overflow:auto}
-.modal-box{background:#1e293b;padding:16px;border-radius:16px;max-width:500px;margin:20px auto}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:99;padding:16px;overflow:auto} .modal-box{background:#1e293b;padding:16px;border-radius:16px;max-width:500px;margin:20px auto}
 </style>
 </head>
 <body>
 
-<!-- الهيدر - مخفي لين تدخل -->
 <header id="topBar" class="hidden">
 <b>📚 مشروع الدراسة</b>
 <div style="display:flex;gap:12px;align-items:center">
@@ -33,34 +30,26 @@ input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1p
 </div>
 </header>
 
-<!-- الدخول بس - مافيش شي تحته -->
 <div id="loginBox" class="card">
 <h2>تسجيل الدخول</h2>
 <input id="loginName" placeholder="اكتب اسمك">
 <button onclick="login()" style="width:100%">دخول</button>
-<p id="loginMsg" style="color:#f87171"></p>
 </div>
 
-<!-- كل المحتوى - مخفي لين تدخل -->
 <div id="app" class="hidden">
 <div class="tabs">
 <button id="t-home" class="active" onclick="showTab('home')">الرئيسية</button>
 <button id="t-ann" onclick="showTab('ann')">الإعلانات العامة</button>
-<button id="t-tasks" onclick="showTab('tasks')">مهام الدراسة</button>
 <button id="t-posts" onclick="showTab('posts')">المنشورات</button>
 </div>
 
 <div id="tab-home">
-<div class="card"><h3>أهلاً <span id="name"></span></h3><input id="quickNote" placeholder="ملاحظة سريعة..."><button onclick="addNote()">حفظ</button><div id="notesList"></div></div>
-<div class="card"><h3>آخر إعلان</h3><div id="lastAnn">لا إعلانات</div></div>
+<div class="card"><h3>أهلاً <span id="name"></span></h3><div id="lastAnn">لا إعلانات</div></div>
+<div class="card"><h3>المنشورات</h3><div id="postsHome"></div></div>
 </div>
 
 <div id="tab-ann" class="hidden">
 <div class="card"><h3>الإعلانات العامة</h3><textarea id="annText" placeholder="اكتب إعلان عام..."></textarea><button class="purple" onclick="addAnn()">نشر إعلان</button><div id="annList"></div></div>
-</div>
-
-<div id="tab-tasks" class="hidden">
-<div class="card"><h3>مهام الدراسة</h3><input id="taskText" placeholder="مهمة جديدة"><button onclick="addTask()">إضافة</button><div id="tasksList"></div></div>
 </div>
 
 <div id="tab-posts" class="hidden">
@@ -68,80 +57,40 @@ input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1p
 </div>
 </div>
 
-<!-- نافذة كل الإشعارات -->
 <div id="notifModal" class="modal hidden">
 <div class="modal-box">
-<div style="display:flex;justify-content:space-between;align-items:center"><h3>كل الإشعارات</h3><button class="secondary" onclick="closeNotif()">X</button></div>
+<div style="display:flex;justify-content:space-between"><h3>كل الإشعارات</h3><button class="secondary" onclick="closeNotif()">X</button></div>
 <div id="notifList"></div>
 <button class="secondary" onclick="clearNotif()">مسح الكل</button>
 </div>
 </div>
 
 <script>
-const CONTENT_URL = "https://supabase.com/dashboard/project/qgzxpkhfebyrlakqonil/settings/api-keys";
-const CONTENT_KEY = "sb_publishable_L9CNLvsyHQUxEHGF87YiNA_N9w1k6bF";
-const db = supabase.createClient(CONTENT_URL, CONTENT_KEY);
-let me = localStorage.getItem('study_me') || '';
-
-function login(){
-  const n=document.getElementById('loginName').value.trim();
-  if(!n){document.getElementById('loginMsg').innerText="اكتب اسمك";return;}
-  me=n; localStorage.setItem('study_me',n); showApp();
+let me=localStorage.getItem('study_me')||'';
+function get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function login(){const n=document.getElementById('loginName').value.trim();if(!n)return;me=n;localStorage.setItem('study_me',n);showApp();}
+function logout(){localStorage.removeItem('study_me');location.reload();}
+function showApp(){document.getElementById('loginBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');const t=document.getElementById('topBar');t.classList.remove('hidden');t.style.display='flex';document.getElementById('who').innerText=me;document.getElementById('name').innerText=me;loadAll();}
+function showTab(t){['home','ann','posts'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));document.getElementById('tab-'+t).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('t-'+t).classList.add('active');}
+function openNotif(){document.getElementById('notifModal').classList.remove('hidden');loadAll();document.getElementById('badge').classList.add('hidden');}
+function closeNotif(){document.getElementById('notifModal').classList.add('hidden');}
+function loadAll(){
+  const anns=get('anns'); const posts=get('posts'); const notifs=get('notifs');
+  document.getElementById('annList').innerHTML=anns.map(a=>`<div class="item ann"><div><b>${a.text}</b><br><small>${a.author} - ${a.date}</small></div><button class="red" onclick="delAnn('${a.id}')">حذف</button></div>`).join('')||"لا إعلانات";
+  document.getElementById('lastAnn').innerHTML=anns[0]?`<b>📢 ${anns[0].text}</b><br><small>${anns[0].author}</small>`:"لا إعلانات";
+  document.getElementById('postsList').innerHTML=posts.map(p=>`<div class="item"><div><b>${p.title}</b><p>${p.content}</p><small>${p.author}</small></div><button class="red" onclick="delPost('${p.id}')">حذف</button></div>`).join('')||"لا منشورات";
+  document.getElementById('postsHome').innerHTML=posts.slice(0,3).map(p=>`<div class="item"><div><b>${p.title}</b><p>${p.content}</p></div></div>`).join('')||"لا منشورات";
+  document.getElementById('notifList').innerHTML=notifs.map(n=>`<div class="item notif"><div><b>${n.title}</b><p>${n.text}</p><small>${n.date}</small></div></div>`).join('')||"لا إشعارات";
+  if(notifs.length>0){const b=document.getElementById('badge');b.innerText=notifs.length;b.classList.remove('hidden');}
 }
-function logout(){ localStorage.removeItem('study_me'); location.reload(); }
-function showApp(){
-  document.getElementById('loginBox').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('topBar').classList.remove('hidden');
-  document.getElementById('topBar').style.display='flex';
-  document.getElementById('who').innerText=me;
-  document.getElementById('name').innerText=me;
-  loadAll();
-}
-function showTab(t){
-  ['home','ann','tasks','posts'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden'));
-  document.getElementById('tab-'+t).classList.remove('hidden');
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('t-'+t).classList.add('active');
-}
-function openNotif(){ document.getElementById('notifModal').classList.remove('hidden'); loadAll(); document.getElementById('badge').classList.add('hidden'); }
-function closeNotif(){ document.getElementById('notifModal').classList.add('hidden'); }
-
-async function loadAll(){
-  const {data:ann}=await db.from('announcements').select('*').order('created_at',{ascending:false});
-  const anns=ann||[];
-  document.getElementById('annList').innerHTML=anns.map(a=>`<div class="item ann"><div><b>${a.text}</b><br><small>${a.author} - ${a.date||''}</small></div><button class="red" onclick="delAnn('${a.id}')">حذف</button></div>`).join('')||"لا إعلانات";
-  document.getElementById('lastAnn').innerHTML=anns[0]?`<b>${anns[0].text}</b><br><small>${anns[0].author}</small>`:"لا إعلانات";
-
-  const {data:posts}=await db.from('posts').select('*').order('created_at',{ascending:false});
-  const allPosts=posts||[];
-  const tasks=allPosts.filter(p=>p.title==='TASK');
-  const notes=allPosts.filter(p=>p.title==='NOTE');
-  const normal=allPosts.filter(p=>p.title!=='TASK'&&p.title!=='NOTE');
-  document.getElementById('tasksList').innerHTML=tasks.map(t=>`<div class="item"><span>${t.content}</span><button class="red" onclick="delPost('${t.id}')">حذف</button></div>`).join('')||"لا مهام";
-  document.getElementById('notesList').innerHTML=notes.map(n=>`<div class="item"><span>${n.content} <small>(${n.author})</small></span><button class="red" onclick="delPost('${n.id}')">حذف</button></div>`).join('');
-  document.getElementById('postsList').innerHTML=normal.map(p=>`<div class="item"><div><b>${p.title||''}</b><p>${p.content}</p><small>${p.author} - ${p.date||''}</small></div><button class="red" onclick="delPost('${p.id}')">حذف</button></div>`).join('')||"لا منشورات";
-
-  // الإشعارات: تجمع من كل المسارات - إعلانات + منشورات + مهام
-  const {data:notifs}=await db.from('notifications').select('*').order('created_at',{ascending:false});
-  let all=[];
-  (notifs||[]).forEach(n=>all.push({title:n.title,text:n.text,date:n.date}));
-  anns.forEach(a=>all.push({title:'إعلان عام',text:a.text,date:a.date}));
-  normal.forEach(p=>all.push({title:'منشور جديد',text:(p.title||'')+' - '+p.content,date:p.date}));
-  tasks.forEach(t=>all.push({title:'مهمة جديدة',text:t.content,date:t.date}));
-  document.getElementById('notifList').innerHTML=all.map(n=>`<div class="item notif"><div><b>${n.title}</b><p>${n.text}</p><small>${n.date||''}</small></div></div>`).join('')||"لا إشعارات";
-  if(all.length>0){const b=document.getElementById('badge');b.innerText=all.length;b.classList.remove('hidden');}
-}
-async function notify(title,text){ await db.from('notifications').insert([{id:'n_'+Date.now(),title:title,text:text,date:new Date().toLocaleString('ar-LY')}]); }
-async function addAnn(){ const t=document.getElementById('annText').value.trim(); if(!t) return; await db.from('announcements').insert([{id:'a_'+Date.now(),text:t,author:me,date:new Date().toLocaleString('ar-LY')}]); await notify('إعلان عام جديد',me+' : '+t); document.getElementById('annText').value=''; loadAll(); }
-async function addTask(){ const t=document.getElementById('taskText').value.trim(); if(!t) return; await db.from('posts').insert([{id:'p_'+Date.now(),title:'TASK',content:t,author:me,username:me,date:new Date().toLocaleString('ar-LY')}]); await notify('مهمة جديدة',me+' أضاف: '+t); document.getElementById('taskText').value=''; loadAll(); }
-async function addPost(){ const ti=document.getElementById('postTitle').value; const c=document.getElementById('postText').value.trim(); if(!c) return; await db.from('posts').insert([{id:'p_'+Date.now(),title:ti,content:c,author:me,username:me,date:new Date().toLocaleString('ar-LY')}]); await notify('منشور جديد',me+' نشر: '+ti); document.getElementById('postText').value=''; document.getElementById('postTitle').value=''; loadAll(); }
-async function addNote(){ const t=document.getElementById('quickNote').value.trim(); if(!t) return; await db.from('posts').insert([{id:'p_'+Date.now(),title:'NOTE',content:t,author:me,username:me,date:new Date().toLocaleString('ar-LY')}]); document.getElementById('quickNote').value=''; loadAll(); }
-async function delAnn(id){ await db.from('announcements').delete().eq('id',id); loadAll(); }
-async function delPost(id){ await db.from('posts').delete().eq('id',id); loadAll(); }
-async function clearNotif(){ await db.from('notifications').delete().neq('id',''); loadAll(); }
+function pushNotif(title,text){const n=get('notifs');n.unshift({title,text,date:new Date().toLocaleString('ar-LY')});set('notifs',n);}
+function addAnn(){const t=document.getElementById('annText').value.trim();if(!t)return;const a=get('anns');a.unshift({id:Date.now()+'',text:t,author:me,date:new Date().toLocaleString('ar-LY')});set('anns',a);pushNotif('إعلان عام جديد',me+' : '+t);document.getElementById('annText').value='';loadAll();}
+function addPost(){const ti=document.getElementById('postTitle').value;const c=document.getElementById('postText').value.trim();if(!c)return;const p=get('posts');p.unshift({id:Date.now()+'',title:ti,content:c,author:me});set('posts',p);pushNotif('منشور جديد',me+' نشر: '+ti);document.getElementById('postText').value='';document.getElementById('postTitle').value='';loadAll();}
+function delAnn(id){set('anns',get('anns').filter(a=>a.id!==id));loadAll();}
+function delPost(id){set('posts',get('posts').filter(p=>p.id!==id));loadAll();}
+function clearNotif(){set('notifs',[]);loadAll();}
 if(me) showApp();
-setInterval(()=>{ if(me) loadAll(); }, 10000);
 </script>
 </body>
 </html>
